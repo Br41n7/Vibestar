@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Code Snippets - AI SaaS Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">My Code Snippets</h1>
+                <a href="{% url 'dashboard:ai_assistant' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Generate New Code
+                </a>
+            </div>
+            
+            {% if snippets %}
+            <div class="row">
+                {% for snippet in snippets %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">{{ snippet.title|truncatewords:10 }}</h5>
+                                <span class="badge bg-light text-dark">{{ snippet.language }}</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small">{{ snippet.description|truncatewords:20 }}</p>
+                            <pre><code class="language-{{ snippet.language }}">{{ snippet.code|truncatewords:50 }}</code></pre>
+                            {% if snippet.is_executed and snippet.output %}
+                            <div class="mt-2">
+                                <strong>Output:</strong>
+                                <pre class="bg-light p-2"><code>{{ snippet.output|truncatewords:30 }}</code></pre>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-white">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> {{ snippet.created_at|timesince }} ago
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-code-slash fs-1 text-muted"></i>
+                    <h5 class="mt-3">No code snippets yet</h5>
+                    <p class="text-muted">Start generating code with our AI assistant</p>
+                    <a href="{% url 'dashboard:ai_assistant' %}" class="btn btn-primary">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AI SaaS Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Dashboard</h1>
+                <a href="{% url 'dashboard:ai_assistant' %}" class="btn btn-primary">
+                    <i class="bi bi-chat-dots"></i> Open AI Assistant
+                </a>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">API Calls</h6>
+                                    <h3 class="mb-0">{{ user.api_calls_count }}/{{ user.api_calls_limit }}</h3>
+                                </div>
+                                <div class="text-primary">
+                                    <i class="bi bi-lightning-charge fs-1"></i>
+                                </div>
+                            </div>
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: {{ user_api_calls_percentage }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Code Snippets</h6>
+                                    <h3 class="mb-0">{{ total_snippets }}</h3>
+                                </div>
+                                <div class="text-success">
+                                    <i class="bi bi-code-slash fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Data Analyses</h6>
+                                    <h3 class="mb-0">{{ total_analyses }}</h3>
+                                </div>
+                                <div class="text-info">
+                                    <i class="bi bi-graph-up fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Documents</h6>
+                                    <h3 class="mb-0">{{ total_documents }}</h3>
+                                </div>
+                                <div class="text-warning">
+                                    <i class="bi bi-file-earmark-text fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Recent Code Snippets</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_snippets %}
+                            <div class="list-group list-group-flush">
+                                {% for snippet in recent_snippets %}
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ snippet.title|truncatewords:10 }}</h6>
+                                            <small class="text-muted">
+                                                <span class="badge bg-secondary">{{ snippet.language }}</span>
+                                                {{ snippet.created_at|timesince }} ago
+                                            </small>
+                                        </div>
+                                        <i class="bi bi-chevron-right"></i>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'ai_tools:code_snippets' %}" class="btn btn-sm btn-outline-primary mt-3">
+                                View All
+                            </a>
+                            {% else %}
+                            <p class="text-muted">No code snippets yet. Start generating code!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Recent Documents</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_documents %}
+                            <div class="list-group list-group-flush">
+                                {% for doc in recent_documents %}
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ doc.title|truncatewords:10 }}</h6>
+                                            <small class="text-muted">
+                                                <span class="badge bg-info">{{ doc.document_type }}</span>
+                                                {{ doc.created_at|timesince }} ago
+                                            </small>
+                                        </div>
+                                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" download>
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'ai_tools:documents' %}" class="btn btn-sm btn-outline-primary mt-3">
+                                View All
+                            </a>
+                            {% else %}
+                            <p class="text-muted">No documents yet. Start creating documents!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usage Statistics -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Usage by Action Type (Last 30 Days)</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if usage_by_action %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Action</th>
+                                            <th>Count</th>
+                                            <th>Total Tokens</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for usage in usage_by_action %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-primary">{{ usage.action }}</span>
+                                            </td>
+                                            <td>{{ usage.count }}</td>
+                                            <td>{{ usage.total_tokens|default:0 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No usage data available yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

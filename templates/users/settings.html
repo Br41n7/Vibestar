@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - AI SaaS Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-4">Account Settings</h1>
+            
+            <!-- Subscription Management -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Subscription Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Current Plan</h6>
+                            <p class="lead">
+                                <span class="badge bg-primary fs-6">{{ user.subscription_tier|upper }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Status</h6>
+                            <p class="lead">
+                                {% if user.is_subscribed %}
+                                <span class="badge bg-success fs-6">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary fs-6">Free</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'payments:pricing' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-up-circle"></i> Upgrade Plan
+                        </a>
+                        {% if user.is_subscribed %}
+                        <form method="post" action="{% url 'payments:cancel_subscription' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger" 
+                                    onclick="return confirm('Are you sure you want to cancel your subscription?')">
+                                <i class="bi bi-x-circle"></i> Cancel Subscription
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- API Usage -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">API Usage</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>API Calls Used</span>
+                            <span><strong>{{ user.api_calls_count }} / {{ user.api_calls_limit }}</strong></span>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ user_api_calls_percentage }}%"
+                                 aria-valuenow="{{ user.api_calls_count }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="{{ user.api_calls_limit }}">
+                                {{ user_api_calls_percentage|floatformat:0 }}%
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'payments:usage_stats' %}" class="btn btn-outline-info">
+                        <i class="bi bi-graph-up"></i> View Detailed Usage
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Account Actions -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Account Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{% url 'account_change_password' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-key"></i> Change Password
+                        </a>
+                        <a href="{% url 'account_email' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-envelope"></i> Manage Email Addresses
+                        </a>
+                        <a href="{% url 'payments:billing_history' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-receipt"></i> Billing History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

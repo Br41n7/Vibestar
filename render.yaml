@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: Vibestar
+    env: python
+    region: oregon
+    plan: starter
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn saas_project.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: saas_db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DJANGO_SETTINGS_MODULE
+        value: saas_project.settings
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DEBUG
+        value: False
+      - key: STRIPE_PUBLIC_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+
+databases:
+  - name: saas_db
+    databaseName: saas_database
+    user: saas_user
+    region: oregon
+    plan: starter
